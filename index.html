@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>রমজান টাইমার - ব্রাহ্মণবাড়ীয়া</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #064e3b;
+            --light: #f0fdf4;
+            --accent: #bbf7d0;
+            --white: #ffffff;
+            --danger: #ef4444;
+            --orange: #ff9800;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: var(--light);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background: #fcfdfc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* পেইজ সিস্টেম */
+        .page { display: none; padding: 20px; flex: 1; animation: fadeIn 0.3s ease; overflow-y: auto; max-height: calc(100vh - 70px); }
+        .active-page { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* হেডার */
+        .header { display: flex; align-items: center; margin-bottom: 20px; }
+        .logo-img { width: 45px; height: 45px; margin-right: 12px; }
+        .header-text h2 { margin: 0; color: var(--primary); font-size: 22px; line-height: 1.2; }
+        .header-text p { margin: 0; font-size: 13px; color: #555; }
+        #live-date { color: var(--primary); font-weight: 600; font-size: 14px; margin-top: 2px; }
+
+        /* স্ট্যাটাস কার্ড */
+        .status-card {
+            background: var(--primary);
+            color: white;
+            border-radius: 50px 15px 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+        }
+        .ramadan-badge { background: white; color: var(--primary); padding: 5px 15px; border-radius: 12px; text-align: center; }
+        .ramadan-badge span { display: block; font-size: 24px; font-weight: 800; line-height: 1; }
+
+        /* টাইমার */
+        .timer-box {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .countdown-row { display: flex; justify-content: center; gap: 10px; align-items: center; }
+        .unit-box { background: var(--primary); color: white; width: 70px; padding: 12px 0; border-radius: 12px; }
+        .unit-box .num { font-size: 28px; font-weight: 700; }
+
+        /* গ্রিড কার্ডস */
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+        .info-card { background:#fff; padding:12px; border-radius:12px; text-align:center; border-top:4px solid var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .info-card .label { font-size:11px; color:#666; margin-bottom: 4px; }
+        .info-card .time { font-weight:700; color:var(--primary); font-size: 15px; }
+
+        /* ডেভেলপার ক্রেডিট */
+        .dev-credit { text-align: center; font-size: 10px; color: #888; letter-spacing: 1px; margin-bottom: 20px; font-weight: bold; }
+
+        /* কন্টেন্ট কার্ড */
+        .content-card { background: #f0fdf4; padding: 15px; border-radius: 12px; border-left: 5px solid var(--primary); margin-bottom: 15px; font-size: 15px; line-height: 1.6; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .danger-card { border-left-color: var(--danger); background: #fff5f5; }
+        .success-card { border-left-color: #10b981; background: #f0fff4; }
+
+        /* তসবিহ */
+        .tasbih-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; }
+        .tasbih-item { background: #e6f4ea; color: var(--primary); padding: 10px; border-radius: 12px; font-size: 12px; cursor: pointer; border: 1px solid var(--accent); display: flex; flex-direction: column; align-items: center; transition: 0.2s; }
+        .tasbih-item.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .tasbih-item .count-badge { font-weight: bold; font-size: 14px; margin-top: 4px; opacity: 0.8; }
+        
+        .circle-counter { width: 160px; height: 160px; border: 10px solid var(--primary); border-radius: 50%; margin: 0 auto 15px; display: flex; flex-direction: column; justify-content: center; text-align: center; cursor: pointer; transition: transform 0.1s; -webkit-tap-highlight-color: transparent; background: white; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .circle-counter:active { transform: scale(0.92); }
+        .current-dua { background: #fff; padding: 12px; border-radius: 15px; margin-bottom: 15px; border: 1px dashed var(--primary); text-align: center; font-weight: bold; color: var(--primary); font-size: 16px; }
+
+        /* নেভিগেশন */
+        .bottom-nav { display: flex; background: white; border-top: 1px solid #eee; padding: 10px 0; position: sticky; bottom: 0; }
+        .nav-item { flex: 1; border: none; background: none; color: #888; cursor: pointer; font-size: 11px; font-weight: 600; text-align: center; }
+        .nav-item.active { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div id="home" class="page active-page">
+        <div class="header">
+            <img src="https://img.icons8.com/?size=100&id=42214&format=png&color=000000" class="logo-img">
+            <div class="header-text">
+                <h2>রমজান টাইমার</h2>
+                <p>ব্রাহ্মণবাড়ীয়া সদর</p>
+                <div id="live-date">লোড হচ্ছে...</div>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="height:12px; width:12px; background:var(--accent); border-radius:50%"></div>
+                <div id="status-text" style="font-weight: 600;">লোড হচ্ছে...</div>
+            </div>
+            <div class="ramadan-badge"><span id="ram-day">--</span><small>রমাদান</small></div>
+        </div>
+
+        <div class="timer-box">
+            <div id="timer-label" style="margin-bottom:15px; font-size:15px; font-weight:600; color:#444;">লোড হচ্ছে...</div>
+            <div class="countdown-row">
+                <div class="unit-box"><div class="num" id="hh">০০</div><div class="label">ঘণ্টা</div></div>
+                <div class="unit-box"><div class="num" id="mm">০০</div><div class="label">মিনিট</div></div>
+                <div class="unit-box"><div class="num" id="ss">০০</div><div class="label">সেকেন্ড</div></div>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="label">সেহেরির শেষ সময়</div>
+                <div class="time">০৫:১২ AM</div>
+            </div>
+            <div class="info-card">
+                <div class="label">ইফতারের সময়</div>
+                <div class="time">০৫:৫৮ PM</div>
+            </div>
+            <div class="info-card">
+                <div class="label">পরবর্তী নামাজ</div>
+                <div id="prayer-name-display" class="time">লোড হচ্ছে...</div>
+            </div>
+            <div class="info-card">
+                <div class="label">নামাজের সময়</div>
+                <div id="prayer-time-display" class="time">লোড হচ্ছে...</div>
+            </div>
+        </div>
+        <div class="dev-credit">DEVELOPER BY : SIAM ISLAM</div>
+    </div>
+
+    <div id="tasbih" class="page">
+        <h2 style="text-align:center; color:var(--primary); margin-bottom: 10px;">তসবিহ কাউন্টার</h2>
+        <div class="tasbih-list" id="tasbih-list-container">
+            </div>
+        
+        <div class="current-dua" id="active-dua">সুবহানাল্লাহ</div>
+        
+        <div class="circle-counter" onclick="countTasbih()">
+            <span id="t-count" style="font-size: 45px; font-weight: 900; color: var(--primary);">০</span>
+            <span style="font-size: 12px; color: #666;">ট্যাপ করুন</span>
+        </div>
+        
+        <div style="text-align:center; display: flex; justify-content: center; gap: 10px;">
+            <button style="background:var(--danger); color:white; border:none; padding:10px 25px; border-radius:25px; font-weight:bold; cursor:pointer;" onclick="resetCurrentTasbih()">বর্তমানটি রিসেট</button>
+            <button style="background:#555; color:white; border:none; padding:10px 25px; border-radius:25px; font-weight:bold; cursor:pointer;" onclick="resetAllTasbih()">সব রিসেট</button>
+        </div>
+    </div>
+
+    <div id="hadith" class="page">
+        <h2 style="text-align:center; color:var(--primary);">২০টি হাদিস</h2>
+        <div id="hadith-container"></div>
+    </div>
+
+    <div id="dua" class="page">
+        <h2 style="text-align:center; color:var(--primary);">২০টি দোয়া</h2>
+        <div id="dua-container"></div>
+    </div>
+
+    <div id="rules" class="page">
+        <h2 style="text-align:center; color:var(--primary);">রোজার নিয়মাবলী</h2>
+        <h3 style="color:var(--danger);">⚠️ রোজা ভঙ্গের ১০টি কারণ:</h3>
+
+<div class="content-card danger-card">১. ইচ্ছাকৃতভাবে পানাহার (খাবার বা পানীয় গ্রহণ) করলে।</div>
+
+<div class="content-card danger-card">২. ইনহেলার ব্যবহারের মাধ্যমে ঔষধ সরাসরি ফুসফুসে প্রবেশ করালে।</div>
+
+<div class="content-card danger-card">৩. দাঁতের ফাঁকে আটকে থাকা ছোলার দানার সমান বা বড় কোনো খাদ্যকণা গিলে ফেললে।</div>
+
+<div class="content-card danger-card">৪. হস্তমৈথুন বা এমন কোনো কাজের মাধ্যমে বীর্যপাত ঘটালে।</div>
+
+<div class="content-card danger-card">৫. নাকে ঔষধ বা পানি দিলে তা যদি সরাসরি তালু বা মগজে পৌঁছে যায়।</div>
+
+<div class="content-card danger-card">৬. গ্লুকোজ ইনজেকশন বা এমন কোনো পুষ্টিকর ড্রিপ গ্রহণ করা যা খাদ্যের বিকল্প হিসেবে কাজ করে।</div>
+
+<div class="content-card danger-card">৭. ধূমপান বা ইচ্ছাকৃতভাবে আগরবাতির ধোঁয়া নাক দিয়ে টেনে ভেতরে নিলে।</div>
+
+<div class="content-card danger-card">৮. সুবেহ সাদিক হয়ে গেছে মনে করে সেহরি খেলে (অথচ সময় আগেই শেষ হয়েছিল)।</div>
+
+<div class="content-card danger-card">৯. সূর্য ডুবে গেছে মনে করে ইফতার করলে (অথচ তখনো সূর্যাস্ত হয়নি)।</div>
+
+<div class="content-card danger-card">১০. নারীদের মাসিকের (হায়েজ) রক্তস্রাব শুরু হলে তৎক্ষণাৎ রোজা ভেঙে যায়।</div>
+        <h3 style="color:#10b981;">✅ আরও যেসব কারণে রোজা ভাঙে না:</h3>
+<div class="content-card success-card">১. অনিচ্ছাবশত নাকে পানি চলে গেলে (যদি তা পেটে না পৌঁছায়)।</div>
+<div class="content-card success-card">২. নিজের থুতু বা লালা গিলে ফেললে।</div>
+<div class="content-card success-card">৩. দাঁতের ফাঁকে আটকে থাকা ছোলা বা তার চেয়ে ছোট খাবার খেয়ে ফেললে।</div>
+<div class="content-card success-card">৪. শরীর থেকে রক্ত বের হলে বা টেস্টের জন্য রক্ত দিলে।</div>
+<div class="content-card success-card">৫. কানে পানি ঢুকলে বা অনিচ্ছাকৃতভাবে ধুলোবালি প্রবেশ করলে।</div>
+<div class="content-card success-card">৬. স্বপ্নদোষ হলে (এতে রোজা নষ্ট হয় না, শুধু গোসল ফরজ হয়)।</div>
+<div class="content-card success-card">৭. সুগন্ধি বা আতর ব্যবহার করলে কিংবা তার ঘ্রাণ নিলে।</div>
+<div class="content-card success-card">৮. ইনহেলার ব্যবহার করলে (যদি তা কেবল গ্যাসীয় হয় এবং ওষুধের কণা না থাকে—এ বিষয়ে আলেমদের ভিন্নমত থাকলেও জরুরি প্রয়োজনে জায়েজ)।</div>
+<div class="content-card success-card">৯. জিহ্বা দিয়ে কোনো খাবারের স্বাদ পরীক্ষা করলে (যদি গলার নিচে না নামে এবং পরে কুলি করে ফেলা হয়)।</div>
+<div class="content-card success-card">১০. ঘাম বা চোখের পানি মুখে চলে গেলে এবং তা গিলে না ফেললে।</div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="showPage('home', this)">🏠<br>হোম</button>
+        <button class="nav-item" onclick="showPage('tasbih', this)">📿<br>তসবিহ</button>
+        <button class="nav-item" onclick="showPage('hadith', this)">📖<br>হাদিস</button>
+        <button class="nav-item" onclick="showPage('dua', this)">🤲<br>দোয়া</button>
+        <button class="nav-item" onclick="showPage('rules', this)">❎<br>মাসলাহ</button>
+    </div>
+</div>
+
+<script>
+    function bn(n) { return n.toString().replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]); }
+
+    function updateLiveDate() {
+        const now = new Date();
+        const days = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+        const months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        document.getElementById('live-date').innerText = `${days[now.getDay()]}, ${bn(now.getDate())} ${months[now.getMonth()]} ${bn(now.getFullYear())}`;
+        
+        // ১৯ ফেব্রুয়ারি ২০২৬ থেকে রমজান শুরু ধরে দিন গণনা
+        const ramadanStart = new Date(2026, 1, 19); // ১ মানে ফেব্রুয়ারি
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        
+        // মিলি-সেকেন্ড পার্থক্য থেকে দিনের পার্থক্য বের করা
+        const diffTime = today - ramadanStart;
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+        let ramDisplay = "--";
+        if (diffDays >= 1 && diffDays <= 30) {
+            ramDisplay = bn(diffDays);
+        } else if (diffDays < 1) {
+            ramDisplay = "০"; // এখনও শুরু হয়নি
+        } else {
+            ramDisplay = "৩০+"; // ৩০ দিনের বেশি
+        }
+        document.getElementById('ram-day').innerText = ramDisplay;
+    }
+
+    function showPage(pageId, btn) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active-page');
+        btn.classList.add('active');
+        if(pageId === 'hadith') loadHadiths();
+        if(pageId === 'dua') loadDuas();
+        if(pageId === 'tasbih') renderTasbihList();
+    }
+
+    let zikirData = [
+        { name: 'সুবহানাল্লাহ', count: 0 },
+        { name: 'আলহামদুলিল্লাহ', count: 0 },
+        { name: 'আল্লাহু আকবার', count: 0 },
+        { name: 'আস্তাগফিরুল্লাহ', count: 0 },
+        { name: 'লা ইলাহা ইল্লাল্লাহ', count: 0 },
+        { name: 'সুবহানাল্লাহি ওয়া বিহামদিহি', count: 0 }
+    ];
+    let activeIndex = 0;
+
+    function renderTasbihList() {
+        const container = document.getElementById('tasbih-list-container');
+        container.innerHTML = '';
+        zikirData.forEach((zikir, index) => {
+            const div = document.createElement('div');
+            div.className = `tasbih-item ${index === activeIndex ? 'active' : ''}`;
+            div.onclick = () => selectZikir(index);
+            div.innerHTML = `
+                <span>${zikir.name}</span>
+                <span class="count-badge">${bn(zikir.count)}</span>
+            `;
+            container.appendChild(div);
+        });
+        document.getElementById('active-dua').innerText = zikirData[activeIndex].name;
+        document.getElementById('t-count').innerText = bn(zikirData[activeIndex].count);
+    }
+
+    function selectZikir(index) {
+        activeIndex = index;
+        renderTasbihList();
+    }
+
+    function countTasbih() {
+        zikirData[activeIndex].count++;
+        if(navigator.vibrate) navigator.vibrate(50);
+        if(zikirData[activeIndex].count === 33 || zikirData[activeIndex].count === 100) {
+            if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
+        }
+        renderTasbihList();
+    }
+
+    function resetCurrentTasbih() {
+        zikirData[activeIndex].count = 0;
+        renderTasbihList();
+    }
+
+    function resetAllTasbih() {
+        if(confirm("আপনি কি সব জিকিরের হিসাব মুছে ফেলতে চান?")) {
+            zikirData.forEach(z => z.count = 0);
+            renderTasbihList();
+        }
+    }
+
+    renderTasbihList();
+
+    function loadHadiths() {
+        const container = document.getElementById('hadith-container');
+        if(container.innerHTML !== "") return; 
+        const items = [
+            {t: "সেহরি", m: "তোমরা সেহরি খাও, কারণ সেহরিতে বরকত রয়েছে। (বুখারি ও মুসলিম)"},
+    {t: "ঢাল স্বরূপ", m: "রোজা হলো (জাহান্নামের আগুন থেকে বাঁচার) ঢাল। (বুখারি)"},
+    {t: "সুসংবাদ", m: "রমজান মাস এলে জান্নাতের দরজাগুলো খুলে দেওয়া হয়। (বুখারি)"},
+    {t: "অভিশাপ থেকে মুক্তি", m: "রমজানের প্রতি রাতে আল্লাহ তাআলা অনেক ব্যক্তিকে জাহান্নাম থেকে মুক্তি দেন। (তিরমিজি)"},
+    {t: "মুখের ঘ্রাণ", m: "রোজাদারের মুখের ঘ্রাণ আল্লাহর কাছে মিশক আম্বরের চেয়েও অধিক প্রিয়। (মুসলিম)"},
+    {t: "লাইলাতুল কদর", m: "তোমরা রমজানের শেষ দশ দিনের বেজোড় রাতগুলোতে শবে কদর তালাশ করো। (বুখারি)"},
+    {t: "তারাবি", m: "যে ব্যক্তি ঈমানের সাথে সওয়াবের আশায় রমজানের রাতে নামাজ (তারাবি) পড়বে, তার আগের সব গুনাহ ক্ষমা করা হবে। (নাসাঈ)"},
+    {t: "ইফতার করানো", m: "যে ব্যক্তি কোনো রোজাদারকে ইফতার করাবে, সে ওই রোজাদারের সমান সওয়াব পাবে। (তিরমিজি)"},
+    {t: "ক্ষমা", m: "ওই ব্যক্তির নাক ধূলিমলিন হোক, যে রমজান মাস পেল অথচ নিজের গুনাহ মাফ করাতে পারল না। (তিরমিজি)"},
+    {t: "রোজার প্রতিদান", m: "আল্লাহ বলেন—রোজা আমারই জন্য, আর আমি নিজেই এর প্রতিদান দেব। (বুখারি)"},
+    {t: "কুরআন তিলাওয়াত", m: "রোজা ও কুরআন কিয়ামতের দিন বান্দার জন্য সুপারিশ করবে। (আহমাদ)"},
+    {t: "উমরাহ", m: "রমজান মাসে একটি উমরাহ করা আমার (নবীজির) সাথে হজ করার সমতুল্য। (বুখারি)"},
+    {t: "সহনশীলতা", m: "যদি কেউ রোজাদারের সাথে ঝগড়া করতে চায়, সে যেন বলে—আমি রোজাদার। (মুসলিম)"},
+    {t: "দ্রুত ইফতার", m: "মানুষ ততদিন কল্যাণের ওপর থাকবে, যতদিন তারা দ্রুত ইফতার করবে। (বুখারি)"},
+    {t: "ফিতরা", m: "রাসূলুল্লাহ (সা.) সাদকাতুল ফিতর নির্ধারণ করেছেন রোজাকে অনর্থক কথা ও কাজ থেকে পবিত্র করার জন্য। (আবু দাউদ)"},
+    {t: "শাওয়ালের রোজা", m: "রমজানের পর শাওয়াল মাসে ছয়টি রোজা রাখা সারা বছর রোজা রাখার সমান। (মুসলিম)"},
+    {t: "ইতিকাফ", m: "রাসূলুল্লাহ (সা.) প্রতি রমজানের শেষ দশ দিন ইতিকাফ করতেন। (বুখারি)"},
+    {t: "দোয়া", m: "তিন ব্যক্তির দোয়া ফিরিয়ে দেওয়া হয় না, তার মধ্যে একজন হলো রোজাদার। (তিরমিজি)"},
+    {t: "আনন্দ", m: "রোজাদারের জন্য দুটি বিশেষ আনন্দ রয়েছে—একটি ইফতারের সময়, অন্যটি আল্লাহর সাথে সাক্ষাতের সময়। (মুসলিম)"},
+    {t: "বিদ্বেষ ত্যাগ", m: "রমজান হলো ধৈর্যের মাস, আর ধৈর্যের প্রতিদান হলো জান্নাত। (বায়হাকি)"}
+];
+        let html = "";
+        for(let i=1; i<=items.length; i++) {
+            let item = items[i-1];
+            html += `<div class="content-card"><strong>হাদিস ${bn(i)}: ${item.t}</strong><p style="color:#444; font-size:14px;">${item.m}</p></div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function loadDuas() {
+        const container = document.getElementById('dua-container');
+        if(container.innerHTML !== "") return; 
+        const items = [
+            {t: "ইফতারের দোয়া", d: "আল্লাহুম্মা লাকা সুমতু ওয়া আলা রিজকিকা আফতারতু।", m: "হে আল্লাহ! আপনার জন্যই রোজা রেখেছি এবং আপনার দেওয়া রিজিক দিয়ে ইফতার করছি।"},
+            {t: "সেহেরির নিয়ত", d: "নাওয়াইতু আন আসুমা গাদাম মিন শাহরি রমাদানাল মুবারাকি ফারদাল্লাকা ইয়া আল্লাহু ফাতাকাব্বাল মিন্নি ইন্নাকা আনতাস সামিউল আলিম।", m: "আগামীকালের রোজার নিয়ত করছি।"},
+            {t: "ক্ষমা প্রার্থনার দোয়া", d: "আল্লাহুম্মা ইন্নাকা আফuউন, তুহিব্বুল আফওয়া ফাফু আন্নি।", m: "হে আল্লাহ! আপনি ক্ষমাশীল, আমাকে ক্ষমা করুন।"},
+            {t: "বিপদ মুক্তির দোয়া", d: "লা ইলাহা ইল্লা আনতা সুবহানাকা ইন্নি কুনতু মিনায যালিমিন।", m: "আপনি ছাড়া কোনো ইলাহ নেই, আমি পাপিষ্ঠ।"},
+            {t: "খাবার শুরুর দোয়া", d: "বিসমিল্লাহি ওয়া আলা বারাকাতিল্লাহ।", m: "আল্লাহর নামে এবং আল্লাহর বরকতের ওপর ভরসা করে শুরু করছি।"},
+            {t: "খাবার শেষের দোয়া", d: "আলহামদুলিল্লাহিল্লাজি আতআমানা ওয়া সাকানা ওয়া জাআলানা মুসলিমিন।", m: "সমস্ত প্রশংসা আল্লাহর, যিনি আমাদের খাইয়েছেন, পান করিয়েছেন এবং মুসলমান বানিয়েছেন।"},
+            {t: "আয়নায় দেখার দোয়া", d: "আল্লাহুম্মা আনতা হাস্সানতা খালকি ফা হাসসিন খুলুকি।", m: "হে আল্লাহ! আপনি আমার চেহারা সুন্দর করেছেন, আমার চরিত্রও সুন্দর করে দিন।"},
+            {t: "ঘর থেকে বের হওয়ার দোয়া", d: "বিসমিল্লাহি তাওয়াক্কালতু আলাল্লাহ, লা হাওলা ওয়া লা কুওয়াতা ইল্লা বিল্লাহ।", m: "আল্লাহর নামে বের হচ্ছি, আল্লাহর ওপরই ভরসা করলাম। আল্লাহর সাহায্য ছাড়া কোনো শক্তি নেই।"},
+            {t: "ঘরে প্রবেশের দোয়া", d: "আল্লাহুম্মা ইন্নি আসআলুকা খাইরাল মাওলাজি ওয়া খাইরাল মাখরাজি।", m: "হে আল্লাহ! আমি আপনার কাছে উত্তম প্রবেশ এবং উত্তম বহির্গমন প্রার্থনা করছি।"},
+            {t: "অজু শুরুর দোয়া", d: "বিসমিল্লাহিল আজিমি ওয়াল হামদুলিল্লাহি আলা দিনিল ইসলাম।", m: "মহান আল্লাহর নামে শুরু করছি এবং ইসলাম ধর্মের ওপর অটল রাখার জন্য আল্লাহর প্রশংসা করছি।"},
+            {t: "অজু শেষের দোয়া", d: "আশহাদু আল্লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু ওয়া আশহাদু আন্না মুহাম্মাদান আবদুহু ওয়া রাসূলুহু।", m: "আমি সাক্ষ্য দিচ্ছি যে আল্লাহ ছাড়া কোনো ইলাহ নেই এবং মুহাম্মদ (সা.) তাঁর বান্দা ও রাসূল।"},
+            {t: "বাহনে চড়ার দোয়া", d: "সুবহানাল্লাজি সাখখারা লানা হাজা ওয়ামা কুন্না লাহু মুকরিনিন।", m: "পবিত্র সেই সত্তা, যিনি এসব আমাদের বশীভূত করে দিয়েছেন, অথচ আমরা একে বশ করতে সক্ষম ছিলাম না।"},
+            {t: "জ্ঞান বৃদ্ধির দোয়া", d: "রাব্বি জিদনি ইলমা।", m: "হে আমার প্রতিপালক! আমার জ্ঞান বৃদ্ধি করে দিন।"},
+            {t: "কঠিন কাজ সহজ হওয়ার দোয়া", d: "আল্লাহুম্মা লা সাহলা ইল্লা মা জাআলতাহু সাহলা।", m: "হে আল্লাহ! আপনি যা সহজ করেছেন তা ছাড়া কোনো কিছুই সহজ নয়।"},
+            {t: "ঋণ মুক্তির দোয়া", d: "আল্লাহুম্মাকফিনি বিহালালিকা আন হারামিকা ওয়া আগনিনি বিফাদলিকা আম্মান সিওয়াক।", m: "হে আল্লাহ! হারামের বদলে হালাল দিয়ে আমার প্রয়োজন মেটান এবং আপনার অনুগ্রহে অন্যদের থেকে আমাকে অমুখাপেক্ষী করুন।"},
+            {t: "রাগ দমনের দোয়া", d: "আউজু বিল্লাহি মিনাশ শাইতানির রাজিম।", m: "অভিশপ্ত শয়তান থেকে আমি আল্লাহর আশ্রয় প্রার্থনা করছি।"},
+            {t: "রোগী দেখার দোয়া", d: "লা বা’সা তাহুরুন ইনশাআল্লাহ।", m: "ভয় নেই, আল্লাহর ইচ্ছায় এই অসুখ আপনার গুনাহ থেকে পবিত্র হওয়ার মাধ্যম হবে।"},
+            {t: "দুশ্চিন্তা মুক্তির দোয়া", d: "ইয়া হাইয়্যু ইয়া কাইয়্যুমু বিরাহমাতিকা আসতাগিছ।", m: "হে চিরঞ্জীব, হে চিরস্থায়ী! আপনার রহমতের উসিলায় আমি সাহায্য প্রার্থনা করছি।"},
+            {t: "তওবার দোয়া", d: "আস্তাগফিরুল্লাহাল্লাজি লা ইলাহা ইল্লা হুয়াল হাইয়্যুল কাইয়্যুমু ওয়া আতুবু ইলাইহি।", m: "আমি আল্লাহর কাছে ক্ষমা চাই, যিনি ছাড়া কোনো ইলাহ নেই এবং যাঁর কাছেই আমি ফিরে যাব।"},
+            {t: "জান্নাত লাভের দোয়া", d: "আল্লাহুম্মা ইন্নি আসআলুকাল জান্নাতা ওয়া আউজু বিকা মিনান নার।", m: "হে আল্লাহ! আমি আপনার কাছে জান্নাত প্রার্থনা করছি এবং জাহান্নামের আগুন থেকে আশ্রয় চাচ্ছি।"}
+];
+        let html = "";
+        for(let i=1; i<=items.length; i++) {
+            let item = items[i-1];
+            html += `<div class="content-card"><strong>দোয়া ${bn(i)}: ${item.t}</strong><p>উচ্চারণ: ${item.d}</p><p style="color:#666; font-size:12px;">অর্থ: ${item.m}</p></div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function updateCountdown() {
+        const now = new Date();
+        const sehriTime = { h: 5, m: 12 };
+        const iftarTime = { h: 17, m: 58 };
+
+        const prayers = [
+            { name: "ফজর", h: 5, m: 18, t: "AM" },
+            { name: "যোহর", h: 13, m: 30, t: "PM" },
+            { name: "আছর", h: 16, m: 45, t: "PM" },
+            { name: "মাগরিব", h: 17, m: 58, t: "PM" },
+            { name: "ইশা", h: 19, m: 45, t: "PM" }
+        ];
+
+        let nextP = null;
+        for (let i = 0; i < prayers.length; i++) {
+            let pTime = new Date();
+            pTime.setHours(prayers[i].h, prayers[i].m, 0);
+            if (now < pTime) {
+                nextP = prayers[i];
+                break;
+            }
+        }
+        if (!nextP) nextP = prayers[0];
+
+        let displayH = nextP.h > 12 ? nextP.h - 12 : (nextP.h === 0 ? 12 : nextP.h);
+        document.getElementById('prayer-name-display').innerText = nextP.name;
+        document.getElementById('prayer-time-display').innerText = `${bn(displayH)}:${bn(nextP.m.toString().padStart(2, '0'))} ${nextP.t}`;
+
+        let target = new Date();
+        let label = "";
+        let status = "";
+        let todayIftar = new Date(); todayIftar.setHours(iftarTime.h, iftarTime.m, 0);
+        let todaySehri = new Date(); todaySehri.setHours(sehriTime.h, sehriTime.m, 0);
+
+        if (now < todaySehri) {
+            target = todaySehri; label = "সেহেরির শেষ সময় বাকি"; status = "সেহেরি চলছে";
+        } else if (now < todayIftar) {
+            target = todayIftar; label = "ইফতার পর্যন্ত সময় বাকি"; status = "রোজা চলছে";
+        } else {
+            target = new Date(); target.setDate(now.getDate() + 1); target.setHours(sehriTime.h, sehriTime.m, 0);
+            label = "সেহেরির শেষ সময় বাকি"; status = "রমজান চলছে";
+        }
+
+        let diff = target - now;
+        let h = Math.floor(diff / 3600000);
+        let m = Math.floor((diff % 3600000) / 60000);
+        let s = Math.floor((diff % 60000) / 1000);
+
+        document.getElementById('timer-label').innerText = label;
+        document.getElementById('status-text').innerText = status;
+        document.getElementById('hh').innerText = bn(h.toString().padStart(2, '0'));
+        document.getElementById('mm').innerText = bn(m.toString().padStart(2, '0'));
+        document.getElementById('ss').innerText = bn(s.toString().padStart(2, '0'));
+    }
+
+    setInterval(() => { updateCountdown(); updateLiveDate(); }, 1000);
+    updateLiveDate();
+    updateCountdown();
+</script>
+
+</body>
+</html>
